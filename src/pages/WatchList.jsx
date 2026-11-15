@@ -164,8 +164,11 @@ function WatchList() {
                     sx={{
                         bgcolor: '#8b5cf6',
                         '&:hover': {
-                            bgcolor: '#7c3aed'
-                        }
+                            bgcolor: '#7c3aed',
+                            
+                        },
+                        height:30,
+                        mb:5
                     }}
                 >
                     Add Movie

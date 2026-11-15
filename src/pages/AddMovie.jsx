@@ -88,7 +88,7 @@ function AddMovie() {
     }
 
     return (
-        <Box sx={{ maxWidth: 750, mx: 'auto' }}>
+        <Box sx={{ maxWidth: 750, mx: 'auto'}}>
 
             <Typography variant="h4" fontWeight="bold" mb={1}>
                 Add New Movie
@@ -101,8 +101,8 @@ function AddMovie() {
             <Paper
                 sx={{
                     p: 4,
-                    bgcolor: 'hsl(262, 53%, 52%)',
-                    color: 'blue',
+                    bgcolor: '#a77ad2',
+                    color: 'white',
                     borderRadius: 3
                 }}
             >
@@ -119,9 +119,9 @@ function AddMovie() {
                     </Alert>
                 )}
 
-                <Box component="form" onSubmit={handleSubmit}>
+                <Box component="form" onSubmit={handleSubmit} sx={{color:''}}>
 
-                    <Stack spacing={3}>
+                    <Stack spacing={3} >
 
                         <TextField
                             label="Movie Title"
@@ -130,7 +130,10 @@ function AddMovie() {
                             onChange={handleChange}
                             fullWidth
                             required
+
+                            
                         />
+                       
 
                         <TextField
                             select

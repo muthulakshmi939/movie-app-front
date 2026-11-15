@@ -1,510 +1,330 @@
-import React, { useEffect, useState } from 'react'
 
+import React, { useEffect, useState } from 'react'
+import Sidebar from '../components/Sidebar'
 import {
-    Box,
-    Typography,
-    Container,
-    Paper,
-    Grid,
-    Stack,
-    CircularProgress,
-    Card,
-    CardContent,
-    IconButton,
-    Divider
+  Box,
+  Typography,
+  Paper,
+  Grid,
+  Card,
+  CardContent,
+  Button,
+  IconButton,
+  Stack,
+  CircularProgress,
+  Divider
 } from '@mui/material'
 
-import DeleteIcon from '@mui/icons-material/Delete'
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
-import DownloadIcon from '@mui/icons-material/Download'
-import StarIcon from '@mui/icons-material/Star'
+import {
+  PictureAsPdf,
+  Delete,
+  Download,
+  Movie,
+  Assessment
+} from '@mui/icons-material'
 
 import {
-    viewDownloadsAPI,
-    deleteDownloadsAPI
-} from '../services/apiServices'
-
-import {
-    PieChart,
-    Pie,
-    Tooltip,
-    Cell,
-    ResponsiveContainer,
-    Legend
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+  Legend
 } from 'recharts'
 
-function Download() {
+import {
+  viewDownloadsAPI,
+  deleteDownloadsAPI
+} from '../services/apiServices'
 
-    const [downloads, setDownloads] = useState([])
-    const [loading, setLoading] = useState(true)
+function DownloadPage() {
 
-    const COLORS = [
-        '#8b5cf6',
-        '#06b6d4',
-        '#f59e0b',
-        '#10b981',
-        '#ec4899'
-    ]
+  const [downloads, setDownloads] = useState([])
+  const [loading, setLoading] = useState(true)
 
-    // Fetch download history
-    const getDownloads = async () => {
-
-        try {
-
-            const response = await viewDownloadsAPI()
-
-            setDownloads(response.data)
-
-        } catch (error) {
-
-            console.log(error)
-
-        } finally {
-
-            setLoading(false)
-
-        }
-
+  const fetchDownloads = async () => {
+    try {
+      const response = await viewDownloadsAPI()
+      setDownloads(response.data || [])
+    } catch (error) {
+      console.log('Download error:', error)
+    } finally {
+      setLoading(false)
     }
+  }
 
-    useEffect(() => {
+  useEffect(() => {
+    fetchDownloads()
+  }, [])
 
-        getDownloads()
-
-    }, [])
-
-    // Delete download history
-    const handleDelete = async (id) => {
-
-        const confirmDelete = window.confirm(
-            'Are you sure you want to delete this record?'
-        )
-
-        if (!confirmDelete) return
-
-        try {
-
-            await deleteDownloadsAPI(id)
-
-            setDownloads(prev =>
-                prev.filter(item => item.id !== id)
-            )
-
-        } catch (error) {
-
-            console.log(error)
-
-            alert('Unable to delete record')
-
-        }
-
-    }
-
-    // Statistics
-    const totalDownloads = downloads.length
-
-    const totalReviews = downloads.reduce(
-        (total, item) => total + Number(item.totalReviews || 0),
-        0
+  // Delete download history
+  const handleDelete = async (id) => {
+    const confirmDelete = window.confirm(
+      'Are you sure you want to delete this download history?'
     )
 
-    const averageRating = downloads.length > 0
-        ? (
-            downloads.reduce(
-                (total, item) =>
-                    total + Number(item.averageRating || 0),
-                0
-            ) / downloads.length
-        ).toFixed(1)
-        : '0.0'
+    if (!confirmDelete) return
 
-    // Chart data
-    const chartData = downloads.map(item => ({
-        name: item.fileName,
-        value: Number(item.totalReviews) || 0
-    })).filter(item => item.value > 0)
+    try {
+      await deleteDownloadsAPI(id)
 
-    if (loading) {
-
-        return (
-            <Box
-                display="flex"
-                justifyContent="center"
-                alignItems="center"
-                minHeight="70vh"
-            >
-                <CircularProgress color="secondary" />
-            </Box>
-        )
-
+      setDownloads(prev =>
+        prev.filter(item => String(item.id) !== String(id))
+      )
+    } catch (error) {
+      console.log(error)
+      alert('Unable to delete history')
     }
-
-    return (
-
-        <Box
-            sx={{
-                minHeight: '100vh',
-                background: '#0b0b1a',
-                color: 'white',
-                py: 4
-            }}
-        >
-
-            <Container maxWidth="xl">
-
-                {/* Header */}
-
-                <Stack
-                    direction="row"
-                    justifyContent="space-between"
-                    alignItems="center"
-                    mb={4}
-                >
-
-                    <Box>
-
-                        <Typography
-                            variant="h4"
-                            fontWeight="bold"
-                        >
-                            Downloads
-                        </Typography>
-
-                        <Typography color="gray">
-                            Manage your movie review PDF downloads
-                        </Typography>
-
-                    </Box>
-
-                    <PictureAsPdfIcon
-                        sx={{
-                            fontSize: 45,
-                            color: '#a78bfa'
-                        }}
-                    />
-
-                </Stack>
-
-
-                {/* Statistics */}
-
-                <Grid container spacing={3} mb={4}>
-
-                    <Grid size={{ xs: 12, sm: 4 }}>
-
-                        <Card sx={{
-                            bgcolor: '#19192f',
-                            color: 'white',
-                            borderRadius: 3
-                        }}>
-
-                            <CardContent>
-
-                                <DownloadIcon
-                                    sx={{
-                                        color: '#a78bfa',
-                                        fontSize: 35
-                                    }}
-                                />
-
-                                <Typography color="gray">
-                                    Total Downloads
-                                </Typography>
-
-                                <Typography variant="h4" fontWeight="bold">
-                                    {totalDownloads}
-                                </Typography>
-
-                            </CardContent>
-
-                        </Card>
-
-                    </Grid>
-
-
-                    <Grid size={{ xs: 12, sm: 4 }}>
-
-                        <Card sx={{
-                            bgcolor: '#19192f',
-                            color: 'white',
-                            borderRadius: 3
-                        }}>
-
-                            <CardContent>
-
-                                <PictureAsPdfIcon
-                                    sx={{
-                                        color: '#ec4899',
-                                        fontSize: 35
-                                    }}
-                                />
-
-                                <Typography color="gray">
-                                    Total Reviews Exported
-                                </Typography>
-
-                                <Typography variant="h4" fontWeight="bold">
-                                    {totalReviews}
-                                </Typography>
-
-                            </CardContent>
-
-                        </Card>
-
-                    </Grid>
-
-
-                    <Grid size={{ xs: 12, sm: 4 }}>
-
-                        <Card sx={{
-                            bgcolor: '#19192f',
-                            color: 'white',
-                            borderRadius: 3
-                        }}>
-
-                            <CardContent>
-
-                                <StarIcon
-                                    sx={{
-                                        color: '#fbbf24',
-                                        fontSize: 35
-                                    }}
-                                />
-
-                                <Typography color="gray">
-                                    Average Rating
-                                </Typography>
-
-                                <Typography variant="h4" fontWeight="bold">
-                                    {averageRating} / 5
-                                </Typography>
-
-                            </CardContent>
-
-                        </Card>
-
-                    </Grid>
-
-                </Grid>
-
-
-                {/* Chart */}
-
-                <Paper
-                    sx={{
-                        bgcolor: '#19192f',
-                        color: 'white',
-                        p: 3,
-                        borderRadius: 3,
-                        mb: 4
-                    }}
-                >
-
-                    <Typography variant="h6" fontWeight="bold" mb={2}>
-                        Download Statistics
-                    </Typography>
-
-                    {chartData.length > 0 ? (
-
-                        <Box sx={{ width: '100%', height: 300 }}>
-
-                            <ResponsiveContainer>
-
-                                <PieChart>
-
-                                    <Pie
-                                        data={chartData}
-                                        dataKey="value"
-                                        nameKey="name"
-                                        cx="50%"
-                                        cy="50%"
-                                        outerRadius={100}
-                                        label
-                                    >
-
-                                        {chartData.map((entry, index) => (
-
-                                            <Cell
-                                                key={index}
-                                                fill={COLORS[index % COLORS.length]}
-                                            />
-
-                                        ))}
-
-                                    </Pie>
-
-                                    <Tooltip />
-
-                                    <Legend />
-
-                                </PieChart>
-
-                            </ResponsiveContainer>
-
-                        </Box>
-
-                    ) : (
-
-                        <Typography color="gray">
-                            No chart data available
-                        </Typography>
-
-                    )}
-
-                </Paper>
-
-
-                {/* Download History */}
-
-                <Typography
-                    variant="h5"
-                    fontWeight="bold"
-                    mb={3}
-                >
-                    Download History
+  }
+
+  // Statistics
+  const totalDownloads = downloads.length
+
+  const totalReviews = downloads.reduce(
+    (total, item) => total + (Number(item.totalReviews) || 0),
+    0
+  )
+
+  const chartData = downloads.map((item, index) => ({
+    name: item.fileName || `Download ${index + 1}`,
+    value: Number(item.totalReviews) || 0
+  })).filter(item => item.value > 0)
+
+  const COLORS = ['#8b5cf6', '#06b6d4', '#f59e0b', '#10b981', '#ec4899']
+
+  return (
+    <Box sx={{
+      p: 3,
+      minHeight: '100vh',
+      bgcolor: '#0b0b1a',
+      color: 'white'
+    }}>
+
+      {/* Heading */}
+      <Typography variant="h4" fontWeight="bold" mb={1}>
+        Downloads
+      </Typography>
+
+      <Typography color="gray" mb={3}>
+        Manage your downloaded movie reviews
+      </Typography>
+
+      {/* Statistics */}
+      <Grid container spacing={3} mb={3}>
+
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Paper sx={{
+            p: 3,
+            bgcolor: '#19192f',
+            color: 'white',
+            borderRadius: 3,
+            mt:3
+          }}>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Download sx={{ fontSize: 40, color: '#a78bfa' }} />
+
+              <Box>
+                <Typography color="gray">
+                  Total Downloads
                 </Typography>
 
+                <Typography variant="h4" fontWeight="bold">
+                  {totalDownloads}
+                </Typography>
+              </Box>
+            </Stack>
+          </Paper>
+        </Grid>
 
-                {downloads.length === 0 ? (
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Paper sx={{
+            p: 3,
+            bgcolor: '#19192f',
+            color: 'white',
+            borderRadius: 3
+          }}>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Movie sx={{ fontSize: 40, color: '#06b6d4' }} />
 
-                    <Paper
-                        sx={{
-                            bgcolor: '#19192f',
-                            color: 'gray',
-                            p: 5,
-                            textAlign: 'center',
-                            borderRadius: 3
-                        }}
-                    >
+              <Box>
+                <Typography color="gray">
+                  Total Reviews Downloaded
+                </Typography>
 
-                        <PictureAsPdfIcon sx={{ fontSize: 55 }} />
+                <Typography variant="h4" fontWeight="bold">
+                  {totalReviews}
+                </Typography>
+              </Box>
+            </Stack>
+          </Paper>
+        </Grid>
 
-                        <Typography variant="h6" mt={2}>
-                            No Downloads Yet
-                        </Typography>
+      </Grid>
 
-                        <Typography>
-                            Download your movie reviews to see them here.
-                        </Typography>
+      {/* Chart */}
+      <Grid container spacing={3} mb={3}>
 
-                    </Paper>
+        <Grid size={{ xs: 12, md: 5 }}>
+          <Paper sx={{
+            p: 3,
+            bgcolor: '#19192f',
+            color: 'white',
+            borderRadius: 3,
+            height: 320
+          }}>
+            <Typography variant="h6" fontWeight="bold" mb={2}>
+              Download Statistics
+            </Typography>
 
-                ) : (
+            {chartData.length === 0 ? (
+              <Typography color="gray" textAlign="center" mt={8}>
+                No download data available
+              </Typography>
+            ) : (
+              <ResponsiveContainer width="100%" height="85%">
+                <PieChart>
+                  <Pie
+                    data={chartData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={85}
+                    label
+                  >
+                    {chartData.map((entry, index) => (
+                      <Cell
+                        key={index}
+                        fill={COLORS[index % COLORS.length]}
+                      />
+                    ))}
+                  </Pie>
 
-                    <Grid container spacing={3}>
+                  <Tooltip />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </Paper>
+        </Grid>
 
-                        {downloads.map(item => (
+        {/* Download Information */}
+        <Grid size={{ xs: 12, md: 7 }}>
+          <Paper sx={{
+            p: 3,
+            bgcolor: '#19192f',
+            color: 'white',
+            borderRadius: 3,
+            height: 320
+          }}>
+            <Stack direction="row" spacing={1} alignItems="center" mb={2}>
+              <Assessment sx={{ color: '#a78bfa' }} />
 
-                            <Grid
-                                size={{ xs: 12, md: 6, lg: 4 }}
-                                key={item.id}
-                            >
+              <Typography variant="h6" fontWeight="bold">
+                Download Summary
+              </Typography>
+            </Stack>
 
-                                <Card
-                                    sx={{
-                                        bgcolor: '#19192f',
-                                        color: 'white',
-                                        borderRadius: 3,
-                                        height: '100%'
-                                    }}
-                                >
+            <Divider sx={{ borderColor: '#393952', mb: 2 }} />
 
-                                    <CardContent>
+            <Typography color="gray" mb={1}>
+              Total PDF files downloaded
+            </Typography>
 
-                                        <Stack
-                                            direction="row"
-                                            alignItems="center"
-                                            justifyContent="space-between"
-                                        >
+            <Typography variant="h3" fontWeight="bold" mb={3}>
+              {totalDownloads}
+            </Typography>
 
-                                            <Stack
-                                                direction="row"
-                                                alignItems="center"
-                                                spacing={1}
-                                            >
+            <Typography color="gray" mb={1}>
+              Total movie reviews exported
+            </Typography>
 
-                                                <PictureAsPdfIcon
-                                                    sx={{
-                                                        fontSize: 35,
-                                                        color: '#ef4444'
-                                                    }}
-                                                />
+            <Typography variant="h3" fontWeight="bold">
+              {totalReviews}
+            </Typography>
+          </Paper>
+        </Grid>
 
-                                                <Typography
-                                                    fontWeight="bold"
-                                                    sx={{
-                                                        wordBreak: 'break-word'
-                                                    }}
-                                                >
-                                                    {item.fileName}
-                                                </Typography>
+      </Grid>
 
-                                            </Stack>
+      {/* Download History */}
+      <Paper sx={{
+        p: 3,
+        bgcolor: '#19192f',
+        color: 'white',
+        borderRadius: 3
+      }}>
 
-                                            <IconButton
-                                                color="error"
-                                                onClick={() =>
-                                                    handleDelete(item.id)
-                                                }
-                                            >
+        <Typography variant="h6" fontWeight="bold" mb={2}>
+          Download History
+        </Typography>
 
-                                                <DeleteIcon />
+        <Divider sx={{ borderColor: '#393952', mb: 2 }} />
 
-                                            </IconButton>
+        {loading ? (
+          <Box textAlign="center" p={3}>
+            <CircularProgress sx={{ color: '#8b5cf6' }} />
+          </Box>
+        ) : downloads.length === 0 ? (
+          <Typography color="gray" textAlign="center" p={3}>
+            No download history found.
+          </Typography>
+        ) : (
+          downloads.map(item => (
+            <Box key={item.id} sx={{ mb: 2 }}>
 
-                                        </Stack>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                justifyContent="space-between"
+                alignItems={{ xs: 'flex-start', sm: 'center' }}
+                spacing={2}
+              >
 
-                                        <Divider
-                                            sx={{
-                                                my: 2,
-                                                borderColor: '#383852'
-                                            }}
-                                        />
+                <Stack direction="row" spacing={2} alignItems="center">
+                  <PictureAsPdf
+                    sx={{ color: '#f87171', fontSize: 40 }}
+                  />
 
-                                        <Typography color="gray" mb={1}>
-                                            Downloaded At
-                                        </Typography>
+                  <Box>
+                    <Typography fontWeight="bold">
+                      {item.fileName || 'Movie Reviews.pdf'}
+                    </Typography>
 
-                                        <Typography mb={2}>
-                                            {new Date(
-                                                item.downloadedAt
-                                            ).toLocaleString()}
-                                        </Typography>
+                    <Typography variant="caption" color="gray">
+                      Downloaded: {
+                        item.downloadedAt
+                          ? new Date(item.downloadedAt).toLocaleString()
+                          : 'Date unavailable'
+                      }
+                    </Typography>
 
-                                        <Typography color="gray">
-                                            Total Reviews
-                                        </Typography>
+                    <Typography variant="caption" display="block" color="#a78bfa">
+                      {item.totalReviews || 0} Reviews
+                      {' • '}
+                      Average Rating: {item.averageRating || 0}/5
+                    </Typography>
+                  </Box>
+                </Stack>
 
-                                        <Typography fontWeight="bold" mb={2}>
-                                            {item.totalReviews}
-                                        </Typography>
+                <IconButton
+                  onClick={() => handleDelete(item.id)}
+                  sx={{ color: '#f87171' }}
+                >
+                  <Delete />
+                </IconButton>
 
-                                        <Typography color="gray">
-                                            Average Rating
-                                        </Typography>
+              </Stack>
 
-                                        <Typography fontWeight="bold">
-                                            ⭐ {item.averageRating} / 5
-                                        </Typography>
+              <Divider sx={{ borderColor: '#393952', mt: 2 }} />
 
-                                    </CardContent>
+            </Box>
+          ))
+        )}
 
-                                </Card>
+      </Paper>
 
-                            </Grid>
-
-                        ))}
-
-                    </Grid>
-
-                )}
-
-            </Container>
-
-        </Box>
-
-    )
-
+    </Box>
+  )
 }
 
-export default Download
+export default DownloadPage

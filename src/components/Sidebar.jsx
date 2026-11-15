@@ -203,20 +203,7 @@ function Sidebar() {
 
             <Box sx={{ p: 2, textAlign: 'center' }}>
 
-                <Typography
-                    variant="caption"
-                    sx={{ color: '#77778f' }}
-                >
-                    CineTrack Movie Manager
-                </Typography>
-
-                <Typography
-                    variant="caption"
-                    display="block"
-                    sx={{ color: '#555570', mt: 0.5 }}
-                >
-                    Version 1.0.0
-                </Typography>
+                
 
             </Box>
 

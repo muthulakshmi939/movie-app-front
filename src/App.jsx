@@ -30,7 +30,8 @@ function App() {
     '/add-movie',
     '/movies',
     '/watchlist',
-    '/calendar'
+    '/calendar',
+    '/downloads'
   ].includes(location.pathname)
 
   return (

@@ -126,12 +126,12 @@ function Home() {
               </Typography>
 
               <Stack direction="row" spacing={2} mt={4} flexWrap="wrap">
-                <Button
-                  component={Link}
-                  to="/login"
+                <Link to={'/dashboard'}><Button
+                  
                   variant="contained"
                   endIcon={<PlayArrow />}
                   sx={{
+                    
                     bgcolor: '#8b5cf6',
                     px: 3,
                     py: 1.5,
@@ -140,10 +140,10 @@ function Home() {
                 >
                   Get Started
                 </Button>
+                </Link>
 
                 <Button
-                  component={Link}
-                  to="/login"
+                  
                   variant="outlined"
                   sx={{
                     color: 'white',
@@ -238,7 +238,7 @@ function Home() {
             </Typography>
           </Box>
 
-          <Button component={Link} to="/login" sx={{ color: '#b69aff' }}>
+          <Button  sx={{ color: '#b69aff' }}>
             View All →
           </Button>
         </Stack>

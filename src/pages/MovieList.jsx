@@ -8,7 +8,6 @@ import {
     CardMedia,
     CardContent,
     Typography,
-    
     TextField,
     MenuItem,
     Rating,
@@ -17,7 +16,8 @@ import {
     IconButton,
     Pagination,
     InputAdornment,
-    CircularProgress
+    CircularProgress,
+    Button
 } from '@mui/material'
 
 import SearchIcon from '@mui/icons-material/Search'
@@ -25,19 +25,18 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import AddIcon from '@mui/icons-material/Add'
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
 
 import { useNavigate } from 'react-router-dom'
-
-
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
-import { Button } from '@mui/material'
 
 import downloadReviewsPDF from './DownloadReview'
 
 import {
     getAllMoviesAPI,
-    addDownloadsAPI
+    addDownloadsAPI,
+    deleteMovieAPI
 } from '../services/apiServices'
+
 
 function MovieList() {
 
@@ -55,9 +54,13 @@ function MovieList() {
 
     const moviesPerPage = 6
 
+
     // Fetch all movies from JSON Server
+
     const fetchMovies = async () => {
+
         try {
+
             setLoading(true)
             setError('')
 
@@ -66,18 +69,29 @@ function MovieList() {
             setMovies(response.data)
 
         } catch (err) {
+
             console.error('Error fetching movies:', err)
+
             setError('Unable to load movies. Please check JSON Server.')
+
         } finally {
+
             setLoading(false)
+
         }
+
     }
 
+
     useEffect(() => {
+
         fetchMovies()
+
     }, [])
 
+
     // Delete movie
+
     const handleDelete = async (id) => {
 
         const confirmDelete = window.confirm(
@@ -87,19 +101,28 @@ function MovieList() {
         if (!confirmDelete) return
 
         try {
+
             await deleteMovieAPI(id)
 
             setMovies(prev =>
                 prev.filter(movie => String(movie.id) !== String(id))
             )
 
+            alert('Movie deleted successfully!')
+
         } catch (err) {
+
             console.error('Delete error:', err)
+
             alert('Unable to delete movie')
+
         }
+
     }
 
+
     // Search and filter movies
+
     const filteredMovies = movies.filter((movie) => {
 
         const matchesSearch = movie.title
@@ -115,9 +138,12 @@ function MovieList() {
             Number(movie.rating) >= Number(rating)
 
         return matchesSearch && matchesGenre && matchesRating
+
     })
 
+
     // Pagination
+
     const totalPages = Math.ceil(
         filteredMovies.length / moviesPerPage
     )
@@ -129,45 +155,79 @@ function MovieList() {
         startIndex + moviesPerPage
     )
 
+
     // Search handler
+
     const handleSearch = (e) => {
+
         setSearch(e.target.value)
+
         setPage(1)
+
     }
+
 
     // Genre handler
+
     const handleGenre = (e) => {
+
         setGenre(e.target.value)
+
         setPage(1)
+
     }
+
 
     // Rating handler
+
     const handleRating = (e) => {
+
         setRating(e.target.value)
+
         setPage(1)
-    }
-//download pdf
-const handleDownloadPDF = async () => {
-    try {
-
-        const response = await getAllMoviesAPI()
-
-        const downloadData = downloadReviewsPDF(response.data)
-
-        if (!downloadData) return
-
-        await addDownloadsAPI(downloadData)
-
-        alert('PDF downloaded successfully!')
-
-    } catch (error) {
-
-        console.error('Download Error:', error)
-
-        alert('Something went wrong!')
 
     }
-}
+
+
+    // Download individual movie review PDF
+
+    const handleDownloadPDF = async (movie) => {
+
+        try {
+
+            // Check whether review exists
+
+            if (!movie.review || !movie.review.trim()) {
+
+                alert('No review available for this movie!')
+
+                return
+
+            }
+
+            // Generate PDF for only this movie
+
+            const downloadData = downloadReviewsPDF([movie])
+
+            if (!downloadData) return
+
+            // Save download history
+
+            await addDownloadsAPI(downloadData)
+
+            alert(`${movie.title} review downloaded successfully!`)
+
+        } catch (error) {
+
+            console.error('Download Error:', error)
+
+            alert('Something went wrong!')
+
+        }
+
+    }
+
+
     return (
 
         <Box sx={{ width: '100%' }}>
@@ -183,14 +243,23 @@ const handleDownloadPDF = async () => {
             >
 
                 <Box>
+
                     <Typography variant="h4" fontWeight="bold">
+
                         My Movies
+
                     </Typography>
 
                     <Typography color="gray">
+
                         Explore your movie collection
+
                     </Typography>
+
                 </Box>
+
+
+                {/* Add Movie Button */}
 
                 <Button
                     variant="contained"
@@ -198,15 +267,22 @@ const handleDownloadPDF = async () => {
                     onClick={() => navigate('/add-movie')}
                     sx={{
                         bgcolor: '#8b5cf6',
+
                         '&:hover': {
                             bgcolor: '#7c3aed'
-                        }
+                            
+                        },
+                        height:30,
+                        mb:5
                     }}
                 >
+
                     Add Movie
+
                 </Button>
 
             </Stack>
+
 
             {/* Search and Filters */}
 
@@ -216,6 +292,8 @@ const handleDownloadPDF = async () => {
                 mb={4}
             >
 
+                {/* Search */}
+
                 <TextField
                     placeholder="Search movies..."
                     value={search}
@@ -224,6 +302,7 @@ const handleDownloadPDF = async () => {
                     sx={{
                         '& .MuiOutlinedInput-root': {
                             color: 'white',
+
                             '& fieldset': {
                                 borderColor: '#444'
                             }
@@ -233,12 +312,17 @@ const handleDownloadPDF = async () => {
                         input: {
                             startAdornment: (
                                 <InputAdornment position="start">
+
                                     <SearchIcon sx={{ color: 'gray' }} />
+
                                 </InputAdornment>
                             )
                         }
                     }}
                 />
+
+
+                {/* Genre Filter */}
 
                 <TextField
                     select
@@ -247,17 +331,21 @@ const handleDownloadPDF = async () => {
                     onChange={handleGenre}
                     sx={{
                         minWidth: 160,
+
                         '& .MuiOutlinedInput-root': {
                             color: 'white',
+
                             '& fieldset': {
                                 borderColor: '#444'
                             }
                         },
+
                         '& .MuiInputLabel-root': {
                             color: 'gray'
                         }
                     }}
                 >
+
                     <MenuItem value="All">All Genres</MenuItem>
 
                     {[
@@ -270,11 +358,19 @@ const handleDownloadPDF = async () => {
                         'Sci-Fi',
                         'Animation'
                     ].map((item) => (
+
                         <MenuItem key={item} value={item}>
+
                             {item}
+
                         </MenuItem>
+
                     ))}
+
                 </TextField>
+
+
+                {/* Rating Filter */}
 
                 <TextField
                     select
@@ -283,29 +379,36 @@ const handleDownloadPDF = async () => {
                     onChange={handleRating}
                     sx={{
                         minWidth: 160,
+
                         '& .MuiOutlinedInput-root': {
                             color: 'white',
+
                             '& fieldset': {
                                 borderColor: '#444'
                             }
                         },
+
                         '& .MuiInputLabel-root': {
                             color: 'gray'
                         }
                     }}
                 >
+
                     <MenuItem value="All">All Ratings</MenuItem>
                     <MenuItem value="1">1+ Stars</MenuItem>
                     <MenuItem value="2">2+ Stars</MenuItem>
                     <MenuItem value="3">3+ Stars</MenuItem>
                     <MenuItem value="4">4+ Stars</MenuItem>
+
                 </TextField>
 
             </Stack>
 
+
             {/* Loading */}
 
             {loading && (
+
                 <Box
                     sx={{
                         display: 'flex',
@@ -314,13 +417,19 @@ const handleDownloadPDF = async () => {
                         py: 5
                     }}
                 >
+
                     <CircularProgress color="secondary" />
 
                     <Typography mt={2}>
+
                         Loading movies...
+
                     </Typography>
+
                 </Box>
+
             )}
+
 
             {/* Error */}
 
@@ -329,26 +438,25 @@ const handleDownloadPDF = async () => {
                 <Box sx={{ textAlign: 'center', py: 5 }}>
 
                     <Typography color="error" mb={2}>
+
                         {error}
+
                     </Typography>
 
                     <Button
                         variant="contained"
                         onClick={fetchMovies}
                     >
+
                         Try Again
+
                     </Button>
 
                 </Box>
+
             )}
-          <Button
-    variant="contained"
-    color="secondary"
-    startIcon={<PictureAsPdfIcon />}
-    onClick={handleDownloadPDF}
->
-    Download Reviews PDF
-</Button>
+
+
             {/* Movie Cards */}
 
             {!loading && !error && (
@@ -376,15 +484,19 @@ const handleDownloadPDF = async () => {
                                             bgcolor: '#19192f',
                                             color: 'white',
                                             borderRadius: 3,
-                                            height: '100%',
+                                            height: '90%',
                                             overflow: 'hidden',
                                             transition: '0.3s',
+                                            mt: 3,
+
                                             '&:hover': {
                                                 transform: 'translateY(-5px)',
                                                 boxShadow: '0 8px 25px rgba(139,92,246,0.25)'
                                             }
                                         }}
                                     >
+
+                                        {/* Movie Poster */}
 
                                         <CardMedia
                                             component="img"
@@ -399,23 +511,36 @@ const handleDownloadPDF = async () => {
                                             }}
                                         />
 
+
                                         <CardContent>
+
+                                            {/* Movie Title */}
 
                                             <Typography
                                                 variant="h6"
                                                 fontWeight="bold"
                                                 noWrap
                                             >
+
                                                 {movie.title}
+
                                             </Typography>
+
+
+                                            {/* Genre and Year */}
 
                                             <Typography
                                                 color="gray"
                                                 variant="body2"
                                                 mb={1}
                                             >
+
                                                 {movie.genre} | {movie.year}
+
                                             </Typography>
+
+
+                                            {/* Rating */}
 
                                             <Rating
                                                 value={Number(movie.rating) || 0}
@@ -423,6 +548,9 @@ const handleDownloadPDF = async () => {
                                                 precision={0.5}
                                                 size="small"
                                             />
+
+
+                                            {/* Status */}
 
                                             <Box mt={1} mb={2}>
 
@@ -438,16 +566,22 @@ const handleDownloadPDF = async () => {
 
                                             </Box>
 
+
+                                            {/* Movie Review */}
+
                                             <Typography
                                                 variant="body2"
                                                 color="gray"
                                                 sx={{
-                                                    minHeight: 40,
+                                                    minHeight: 5,
                                                     mb: 2
                                                 }}
                                             >
+
                                                 {movie.review || 'No review added'}
+
                                             </Typography>
+
 
                                             {/* Action Buttons */}
 
@@ -457,6 +591,8 @@ const handleDownloadPDF = async () => {
                                                 alignItems="center"
                                             >
 
+                                                {/* View */}
+
                                                 <IconButton
                                                     color="info"
                                                     onClick={() =>
@@ -464,8 +600,13 @@ const handleDownloadPDF = async () => {
                                                     }
                                                     title="View movie"
                                                 >
+
                                                     <VisibilityIcon />
+
                                                 </IconButton>
+
+
+                                                {/* Edit */}
 
                                                 <IconButton
                                                     color="warning"
@@ -474,8 +615,28 @@ const handleDownloadPDF = async () => {
                                                     }
                                                     title="Edit movie"
                                                 >
+
                                                     <EditIcon />
+
                                                 </IconButton>
+
+
+                                                {/* Download Individual PDF */}
+
+                                                <IconButton
+                                                    color="secondary"
+                                                    onClick={() =>
+                                                        handleDownloadPDF(movie)
+                                                    }
+                                                    title="Download movie review PDF"
+                                                >
+
+                                                    <PictureAsPdfIcon />
+
+                                                </IconButton>
+
+
+                                                {/* Delete */}
 
                                                 <IconButton
                                                     color="error"
@@ -484,7 +645,9 @@ const handleDownloadPDF = async () => {
                                                     }
                                                     title="Delete movie"
                                                 >
+
                                                     <DeleteIcon />
+
                                                 </IconButton>
 
                                             </Stack>
@@ -501,7 +664,7 @@ const handleDownloadPDF = async () => {
 
                     ) : (
 
-                        // Empty State
+                        /* Empty State */
 
                         <Box
                             sx={{
@@ -514,15 +677,20 @@ const handleDownloadPDF = async () => {
                                 variant="h6"
                                 color="gray"
                             >
+
                                 No movies found
+
                             </Typography>
 
                             <Typography
                                 color="gray"
                                 mb={2}
                             >
+
                                 Try another search or add a new movie.
+
                             </Typography>
+
 
                             <Button
                                 variant="contained"
@@ -530,17 +698,21 @@ const handleDownloadPDF = async () => {
                                 onClick={() => navigate('/add-movie')}
                                 sx={{
                                     bgcolor: '#8b5cf6',
+
                                     '&:hover': {
                                         bgcolor: '#7c3aed'
                                     }
                                 }}
                             >
+
                                 Add Movie
+
                             </Button>
 
                         </Box>
 
                     )}
+
 
                     {/* Pagination */}
 
@@ -553,7 +725,7 @@ const handleDownloadPDF = async () => {
 
                             <Pagination
                                 count={totalPages}
-                                page={page}
+                                page={Math.min(page, totalPages)}
                                 onChange={(event, value) => setPage(value)}
                                 color="secondary"
                             />
@@ -567,7 +739,9 @@ const handleDownloadPDF = async () => {
             )}
 
         </Box>
+
     )
+
 }
 
 export default MovieList
