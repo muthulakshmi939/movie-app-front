@@ -141,7 +141,8 @@ function DownloadPage() {
             p: 3,
             bgcolor: '#19192f',
             color: 'white',
-            borderRadius: 3
+            borderRadius: 3,
+            mt:3
           }}>
             <Stack direction="row" spacing={2} alignItems="center">
               <Movie sx={{ fontSize: 40, color: '#06b6d4' }} />
@@ -170,7 +171,8 @@ function DownloadPage() {
             bgcolor: '#19192f',
             color: 'white',
             borderRadius: 3,
-            height: 320
+            height: 320,
+            mt:2
           }}>
             <Typography variant="h6" fontWeight="bold" mb={2}>
               Download Statistics
@@ -215,7 +217,8 @@ function DownloadPage() {
             bgcolor: '#19192f',
             color: 'white',
             borderRadius: 3,
-            height: 320
+            height: 320,
+            mt:2
           }}>
             <Stack direction="row" spacing={1} alignItems="center" mb={2}>
               <Assessment sx={{ color: '#a78bfa' }} />
@@ -252,7 +255,8 @@ function DownloadPage() {
         p: 3,
         bgcolor: '#19192f',
         color: 'white',
-        borderRadius: 3
+        borderRadius: 3,
+        mt:2
       }}>
 
         <Typography variant="h6" fontWeight="bold" mb={2}>

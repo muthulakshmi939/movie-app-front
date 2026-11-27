@@ -1,283 +1,518 @@
+
 import React, { useState } from 'react'
+
 import {
-    Box,
-    Typography,
-    TextField,
-    Button,
-    MenuItem,
-    Rating,
-    Paper,
-    Stack,
-    Alert
+  Box,
+  Grid,
+  Card,
+  CardContent,
+  Typography,
+  TextField,
+  MenuItem,
+  Button,
+  Stack,
+  Rating
 } from '@mui/material'
 
+import {
+  Movie,
+  Add,
+  ArrowBack
+} from '@mui/icons-material'
+
 import { useNavigate } from 'react-router-dom'
+
 import { addMovieAPI } from '../services/apiServices'
+
 
 function AddMovie() {
 
-    const navigate = useNavigate()
+  const navigate = useNavigate()
 
-    const [movie, setMovie] = useState({
-        title: '',
-        genre: '',
-        year: '',
-        image: '',
-        rating: 0,
-        status: 'Watched',
-        watchDate: '',
-        review: ''
+  const [movieDetails, setMovieDetails] = useState({
+    title: '',
+    genre: '',
+    year: '',
+    rating: 0,
+    status: 'Watchlist',
+    review: '',
+    watchDate: '',
+    image: ''
+  })
+
+  const [loading, setLoading] = useState(false)
+
+
+  // Handle input changes
+
+  const handleChange = (e) => {
+
+    const { name, value } = e.target
+
+    setMovieDetails({
+      ...movieDetails,
+      [name]: value
     })
 
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState('')
-    const [success, setSuccess] = useState('')
+  }
 
-    const handleChange = (e) => {
-        const { name, value } = e.target
 
-        setMovie({
-            ...movie,
-            [name]: value
-        })
+  // Handle rating
+
+  const handleRatingChange = (event, newValue) => {
+
+    setMovieDetails({
+      ...movieDetails,
+      rating: newValue
+    })
+
+  }
+
+
+  // Add movie
+
+  const handleAddMovie = async (e) => {
+
+    e.preventDefault()
+
+    if (!movieDetails.title.trim()) {
+      alert('Please enter movie title')
+      return
     }
 
-    const handleRating = (event, newValue) => {
-        setMovie({
-            ...movie,
-            rating: newValue || 0
-        })
+    if (!movieDetails.genre) {
+      alert('Please select movie genre')
+      return
     }
 
-    const handleSubmit = async (e) => {
-        e.preventDefault()
-
-        setError('')
-        setSuccess('')
-
-        if (!movie.title || !movie.genre || !movie.year) {
-            setError('Please fill all required fields')
-            return
-        }
-
-        try {
-            setLoading(true)
-
-            const newMovie = {
-                ...movie,
-                year: Number(movie.year),
-                rating: Number(movie.rating)
-            }
-
-            const response = await addMovieAPI(newMovie)
-
-            console.log('Movie added:', response.data)
-
-            setSuccess('Movie added successfully!')
-
-            setTimeout(() => {
-                navigate('/movies')
-            }, 1000)
-
-        } catch (err) {
-            console.error('Error adding movie:', err)
-            setError('Unable to add movie. Check JSON Server.')
-        } finally {
-            setLoading(false)
-        }
+    if (
+      movieDetails.status === 'Watched' &&
+      !movieDetails.watchDate
+    ) {
+      alert('Please select watched date')
+      return
     }
 
-    return (
-        <Box sx={{ maxWidth: 750, mx: 'auto'}}>
+    try {
 
-            <Typography variant="h4" fontWeight="bold" mb={1}>
-                Add New Movie
-            </Typography>
+      setLoading(true)
 
-            <Typography color="gray" mb={3}>
-                Add your favourite movie to your collection.
-            </Typography>
+      const response = await addMovieAPI({
+        ...movieDetails,
+        year: movieDetails.year
+          ? Number(movieDetails.year)
+          : '',
+        rating: Number(movieDetails.rating)
+      })
 
-            <Paper
-                sx={{
-                    p: 4,
-                    bgcolor: '#a77ad2',
-                    color: 'white',
-                    borderRadius: 3
-                }}
-            >
+      if (response.status === 201 || response.status === 200) {
 
-                {error && (
-                    <Alert severity="error" sx={{ mb: 2 }}>
-                        {error}
-                    </Alert>
-                )}
+        alert('Movie added successfully!')
 
-                {success && (
-                    <Alert severity="success" sx={{ mb: 2 }}>
-                        {success}
-                    </Alert>
-                )}
+        navigate('/movies')
 
-                <Box component="form" onSubmit={handleSubmit} sx={{color:''}}>
+      }
 
-                    <Stack spacing={3} >
+    } catch (error) {
 
-                        <TextField
-                            label="Movie Title"
-                            name="title"
-                            value={movie.title}
-                            onChange={handleChange}
-                            fullWidth
-                            required
+      console.error('Add movie error:', error)
 
-                            
-                        />
-                       
+      alert('Unable to add movie. Please try again.')
 
-                        <TextField
-                            select
-                            label="Genre"
-                            name="genre"
-                            value={movie.genre}
-                            onChange={handleChange}
-                            fullWidth
-                            required
-                        >
-                            {[
-                                'Action',
-                                'Comedy',
-                                'Romance',
-                                'Horror',
-                                'Thriller',
-                                'Drama',
-                                'Sci-Fi',
-                                'Animation'
-                            ].map((genre) => (
-                                <MenuItem key={genre} value={genre}>
-                                    {genre}
-                                </MenuItem>
-                            ))}
-                        </TextField>
+    } finally {
 
-                        <TextField
-                            label="Release Year"
-                            name="year"
-                            type="number"
-                            value={movie.year}
-                            onChange={handleChange}
-                            fullWidth
-                            required
-                        />
+      setLoading(false)
 
-                        <TextField
-                            label="Poster Image URL"
-                            name="image"
-                            value={movie.image}
-                            onChange={handleChange}
-                            fullWidth
-                        />
+    }
 
-                        {movie.image && (
-                            <Box>
-                                <Typography mb={1}>
-                                    Poster Preview
-                                </Typography>
+  }
 
-                                <Box
-                                    component="img"
-                                    src={movie.image}
-                                    alt="Movie poster preview"
-                                    sx={{
-                                        width: 150,
-                                        height: 200,
-                                        objectFit: 'cover',
-                                        borderRadius: 2
-                                    }}
-                                    onError={(e) => {
-                                        e.currentTarget.style.display = 'none'
-                                    }}
-                                />
-                            </Box>
-                        )}
 
-                        <Box>
-                            <Typography mb={1}>
-                                Your Rating
-                            </Typography>
+  return (
 
-                            <Rating
-                                value={Number(movie.rating)}
-                                onChange={handleRating}
-                                precision={0.5}
-                                size="large"
-                            />
-                        </Box>
+    <Box sx={{
+      bgcolor: '#0b0b1a',
+      minHeight: '100vh',
+      color: 'white',
+      p: { xs: 2, sm: 3 }
+    }}>
 
-                        <TextField
-                            select
-                            label="Movie Status"
-                            name="status"
-                            value={movie.status}
-                            onChange={handleChange}
-                            fullWidth
-                        >
-                            <MenuItem value="Watched">
-                                Watched
-                            </MenuItem>
 
-                            <MenuItem value="Watchlist">
-                                Watchlist
-                            </MenuItem>
-                        </TextField>
+      {/* HEADER */}
 
-                        <TextField
-                            label="Watch Date"
-                            name="watchDate"
-                            type="date"
-                            value={movie.watchDate}
-                            onChange={handleChange}
-                            fullWidth
-                            slotProps={{
-                                inputLabel: {
-                                    shrink: true
-                                }
-                            }}
-                        />
+      <Stack
+        direction="row"
+        alignItems="center"
+        spacing={2}
+        mb={3}
+      >
 
-                        <TextField
-                            label="Your Review"
-                            name="review"
-                            value={movie.review}
-                            onChange={handleChange}
-                            multiline
-                            rows={4}
-                            fullWidth
-                        />
+        <Button
+          startIcon={<ArrowBack />}
+          onClick={() => navigate('/movies')}
+          sx={{ color: '#b69aff' }}
+        >
+          Back
+        </Button>
 
-                        <Button
-                            type="submit"
-                            variant="contained"
-                            disabled={loading}
-                            sx={{
-                                bgcolor: '#8b5cf6',
-                                py: 1.5,
-                                '&:hover': {
-                                    bgcolor: '#7c3aed'
-                                }
-                            }}
-                        >
-                            {loading ? 'Saving...' : 'Save Movie'}
-                        </Button>
+        <Typography variant="h4" fontWeight="bold">
+          Add Movie
+        </Typography>
 
-                    </Stack>
+      </Stack>
+
+
+      {/* FORM CARD */}
+
+      <Card sx={{
+        bgcolor: '#19192f',
+        color: 'white',
+        border: '1px solid #30294c',
+        borderRadius: 3,
+        maxWidth: 900,
+        mx: 'auto'
+      }}>
+
+        <CardContent sx={{ p: { xs: 2, sm: 4 } }}>
+
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={2}
+            mb={3}
+          >
+
+            <Movie sx={{
+              fontSize: 40,
+              color: '#a78bfa'
+            }} />
+
+            <Box>
+
+              <Typography variant="h5" fontWeight="bold">
+                Movie Details
+              </Typography>
+
+              <Typography color="#aaa">
+                Add a movie to your personal collection
+              </Typography>
+
+            </Box>
+
+          </Stack>
+
+
+          <Box component="form" onSubmit={handleAddMovie}>
+
+            <Grid container spacing={3}>
+
+
+              {/* MOVIE TITLE */}
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+
+                <TextField
+                  fullWidth
+                  label="Movie Title"
+                  name="title"
+                  value={movieDetails.title}
+                  onChange={handleChange}
+                  required
+                  sx={inputStyle}
+                />
+
+              </Grid>
+
+
+              {/* GENRE */}
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+
+                <TextField
+                  select
+                  fullWidth
+                  label="Genre"
+                  name="genre"
+                  value={movieDetails.genre}
+                  onChange={handleChange}
+                  required
+                  sx={inputStyle}
+                >
+
+                  {[
+                    'Action',
+                    'Comedy',
+                    'Drama',
+                    'Romance',
+                    'Horror',
+                    'Thriller',
+                    'Crime',
+                    'Sci-Fi',
+                    'Fantasy',
+                    'Animation',
+                    'Adventure',
+                    'Mystery'
+                  ].map((genre) => (
+
+                    <MenuItem key={genre} value={genre}>
+                      {genre}
+                    </MenuItem>
+
+                  ))}
+
+                </TextField>
+
+              </Grid>
+
+
+              {/* RELEASE YEAR */}
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+
+                <TextField
+                  fullWidth
+                  label="Release Year"
+                  name="year"
+                  type="number"
+                  value={movieDetails.year}
+                  onChange={handleChange}
+                  inputProps={{
+                    min: 1900,
+                    max: new Date().getFullYear() + 5
+                  }}
+                  sx={inputStyle}
+                />
+
+              </Grid>
+
+
+              {/* STATUS */}
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+
+                <TextField
+                  select
+                  fullWidth
+                  label="Movie Status"
+                  name="status"
+                  value={movieDetails.status}
+                  onChange={handleChange}
+                  sx={inputStyle}
+                >
+
+                  <MenuItem value="Watchlist">
+                    Watchlist
+                  </MenuItem>
+
+                  <MenuItem value="Watched">
+                    Watched
+                  </MenuItem>
+
+                </TextField>
+
+              </Grid>
+
+
+              {/* RATING */}
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+
+                <Box sx={{
+                  height: 56,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center'
+                }}>
+
+                  <Typography color="#aaa" variant="body2" mb={0.5}>
+                    My Rating
+                  </Typography>
+
+                  <Rating
+                    value={Number(movieDetails.rating)}
+                    onChange={handleRatingChange}
+                    precision={0.5}
+                    size="large"
+                  />
 
                 </Box>
 
-            </Paper>
+              </Grid>
 
-        </Box>
-    )
+
+              {/* WATCH DATE */}
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+
+                <TextField
+                  fullWidth
+                  label="Watched Date"
+                  name="watchDate"
+                  type="date"
+                  value={movieDetails.watchDate}
+                  onChange={handleChange}
+                  slotProps={{
+                    inputLabel: {
+                      shrink: true
+                    }
+                  }}
+                  disabled={movieDetails.status !== 'Watched'}
+                  sx={inputStyle}
+                />
+
+              </Grid>
+
+
+              {/* POSTER IMAGE */}
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+
+                <TextField
+                  fullWidth
+                  label="Movie Poster URL"
+                  name="image"
+                  value={movieDetails.image}
+                  onChange={handleChange}
+                  placeholder="https://example.com/movie-poster.jpg"
+                  sx={inputStyle}
+                />
+
+              </Grid>
+
+
+              {/* REVIEW */}
+
+              <Grid size={{ xs: 12 }}>
+
+                <TextField
+                  fullWidth
+                  multiline
+                  rows={4}
+                  label="My Review"
+                  name="review"
+                  value={movieDetails.review}
+                  onChange={handleChange}
+                  placeholder="Write your movie review..."
+                  sx={{
+                    ...inputStyle,
+                    '& .MuiOutlinedInput-root': {
+                      color: 'white',
+                      alignItems: 'flex-start',
+
+                      '& fieldset': {
+                        borderColor: '#444'
+                      },
+
+                      '&:hover fieldset': {
+                        borderColor: '#8b5cf6'
+                      },
+
+                      '&.Mui-focused fieldset': {
+                        borderColor: '#8b5cf6'
+                      }
+                    }
+                  }}
+                />
+
+              </Grid>
+
+
+              {/* BUTTONS */}
+
+              <Grid size={{ xs: 12 }}>
+
+                <Stack
+                  direction={{ xs: 'column', sm: 'row' }}
+                  spacing={2}
+                >
+
+                  <Button
+                    type="submit"
+                    variant="contained"
+                    startIcon={<Add />}
+                    disabled={loading}
+                    sx={{
+                      bgcolor: '#8b5cf6',
+                      py: 1.5,
+
+                      '&:hover': {
+                        bgcolor: '#7040db'
+                      }
+                    }}
+                  >
+
+                    {loading ? 'Adding Movie...' : 'Add Movie'}
+
+                  </Button>
+
+
+                  <Button
+                    variant="outlined"
+                    onClick={() => navigate('/movies')}
+                    sx={{
+                      color: '#b69aff',
+                      borderColor: '#8b5cf6',
+                      py: 1.5
+                    }}
+                  >
+
+                    Cancel
+
+                  </Button>
+
+                </Stack>
+
+              </Grid>
+
+            </Grid>
+
+          </Box>
+
+        </CardContent>
+
+      </Card>
+
+    </Box>
+
+  )
+
 }
+
+
+const inputStyle = {
+
+  width: '100%',
+
+  '& .MuiOutlinedInput-root': {
+    height: 56,
+    color: 'white',
+
+    '& fieldset': {
+      borderColor: '#444'
+    },
+
+    '&:hover fieldset': {
+      borderColor: '#8b5cf6'
+    },
+
+    '&.Mui-focused fieldset': {
+      borderColor: '#8b5cf6'
+    }
+  },
+
+  '& .MuiInputLabel-root': {
+    color: '#aaa'
+  },
+
+  '& .MuiSelect-icon': {
+    color: 'white'
+  },
+
+  '& input::-webkit-calendar-picker-indicator': {
+    filter: 'invert(1)'
+  }
+
+}
+
 
 export default AddMovie
