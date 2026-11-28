@@ -1,6 +1,6 @@
 
 import React from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 
 import {
     Box,
@@ -21,12 +21,21 @@ import BookmarkIcon from '@mui/icons-material/Bookmark'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import DownloadIcon from '@mui/icons-material/Download'
 import TheatersIcon from '@mui/icons-material/Theaters'
+import LogoutIcon from '@mui/icons-material/Logout'
 
 const drawerWidth = 250
 
 function Sidebar() {
 
     const location = useLocation()
+    const navigate = useNavigate()
+
+    const handleLogout = () => {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+
+        navigate('/home')
+    }
 
     const menuItems = [
         {
@@ -72,7 +81,6 @@ function Sidebar() {
     }
 
     return (
-
         <Drawer
             variant="permanent"
             sx={{
@@ -89,8 +97,6 @@ function Sidebar() {
             }}
         >
 
-            {/* Sidebar Header */}
-
             <Toolbar
                 sx={{
                     display: 'flex',
@@ -99,7 +105,6 @@ function Sidebar() {
                     py: 2
                 }}
             >
-
                 <TheatersIcon
                     sx={{
                         fontSize: 32,
@@ -108,7 +113,7 @@ function Sidebar() {
                 />
 
                 <Typography
-                    variant="h5"
+                    variant="h4"
                     fontWeight="bold"
                     sx={{
                         color: '#a78bfa',
@@ -117,15 +122,11 @@ function Sidebar() {
                 >
                     CineTrack
                 </Typography>
-
             </Toolbar>
 
             <Divider sx={{ borderColor: '#292944' }} />
 
-            {/* Navigation Menu */}
-
             <Box sx={{ px: 2, py: 2 }}>
-
                 <Typography
                     variant="caption"
                     sx={{
@@ -137,13 +138,10 @@ function Sidebar() {
                 >
                     MAIN MENU
                 </Typography>
-
             </Box>
 
             <List sx={{ px: 1 }}>
-
                 {menuItems.map((item) => (
-
                     <ListItemButton
                         key={item.path}
                         component={NavLink}
@@ -174,7 +172,6 @@ function Sidebar() {
                             }
                         }}
                     >
-
                         <ListItemIcon>
                             {item.icon}
                         </ListItemIcon>
@@ -188,27 +185,48 @@ function Sidebar() {
                                     : 'medium'
                             }}
                         />
-
                     </ListItemButton>
-
                 ))}
-
             </List>
 
             <Box sx={{ flexGrow: 1 }} />
 
             <Divider sx={{ borderColor: '#292944' }} />
 
-            {/* Footer */}
+            <Box sx={{ p: 2 }}>
+                <ListItemButton
+                    onClick={handleLogout}
+                    sx={{
+                        borderRadius: 2,
+                        py: 1.5,
+                        color: '#ff8a8a',
 
-            <Box sx={{ p: 2, textAlign: 'center' }}>
+                        '&:hover': {
+                            backgroundColor: '#2d1b2b',
+                            color: '#ff5c5c'
+                        }
+                    }}
+                >
+                    <ListItemIcon
+                        sx={{
+                            color: '#ff8a8a',
+                            minWidth: 42
+                        }}
+                    >
+                        <LogoutIcon />
+                    </ListItemIcon>
 
-                
-
+                    <ListItemText
+                        primary="Logout"
+                        primaryTypographyProps={{
+                            fontSize: 14,
+                            fontWeight: 'bold'
+                        }}
+                    />
+                </ListItemButton>
             </Box>
 
         </Drawer>
-
     )
 }
 

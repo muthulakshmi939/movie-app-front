@@ -395,39 +395,7 @@ function WatchList() {
                                         </Button>
 
                                         {/* View and Edit */}
-                                        <Stack
-                                            direction="row"
-                                            spacing={1}
-                                            mt={2}
-                                        >
-
-                                            <Button
-                                                fullWidth
-                                                size="small"
-                                                variant="outlined"
-                                                startIcon={<VisibilityIcon />}
-                                                onClick={() =>
-                                                    navigate(`/view/${movie.id}`)
-                                                }
-                                                sx={{ color: 'white' }}
-                                            >
-                                                View
-                                            </Button>
-
-                                            <Button
-                                                fullWidth
-                                                size="small"
-                                                variant="outlined"
-                                                startIcon={<EditIcon />}
-                                                onClick={() =>
-                                                    navigate(`/edit/${movie.id}`)
-                                                }
-                                                sx={{ color: '#c4b5fd' }}
-                                            >
-                                                Edit
-                                            </Button>
-
-                                        </Stack>
+                                        
 
                                         {/* Delete */}
                                         <Button
