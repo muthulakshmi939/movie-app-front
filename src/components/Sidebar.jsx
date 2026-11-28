@@ -67,6 +67,11 @@ function Sidebar() {
             title: 'Downloads',
             path: '/downloads',
             icon: <DownloadIcon />
+        },
+         {
+            title: 'Home',
+            path: '/',
+            // icon: <DownloadIcon />
         }
     ]
 
@@ -193,38 +198,7 @@ function Sidebar() {
 
             <Divider sx={{ borderColor: '#292944' }} />
 
-            <Box sx={{ p: 2 }}>
-                <ListItemButton
-                    onClick={handleLogout}
-                    sx={{
-                        borderRadius: 2,
-                        py: 1.5,
-                        color: '#ff8a8a',
-
-                        '&:hover': {
-                            backgroundColor: '#2d1b2b',
-                            color: '#ff5c5c'
-                        }
-                    }}
-                >
-                    <ListItemIcon
-                        sx={{
-                            color: '#ff8a8a',
-                            minWidth: 42
-                        }}
-                    >
-                        <LogoutIcon />
-                    </ListItemIcon>
-
-                    <ListItemText
-                        primary="Logout"
-                        primaryTypographyProps={{
-                            fontSize: 14,
-                            fontWeight: 'bold'
-                        }}
-                    />
-                </ListItemButton>
-            </Box>
+            
 
         </Drawer>
     )

@@ -62,7 +62,7 @@ function Navbar() {
 
           <Button
             component={Link}
-            to="/login"
+            to="/dashboard"
             variant="contained"
             sx={{
               background: 'linear-gradient(90deg,#7c3aed,#a855f7)',
@@ -72,7 +72,7 @@ function Navbar() {
               }
             }}
           >
-           Login
+           Dashboard
           </Button>
 
         </Box>
